@@ -284,19 +284,52 @@ except Exception: print(0)' "$zf" 2>/dev/null || echo 0)" -gt 0 ]; then
     [ "$n" -eq 0 ] && bde_info "正本为空：本次仅枢纽接线，未写任何工具配置"
 }
 
-# ── 会话调查（只读；工具私有，不迁移不清理）────────────────────────────────
+# ── 会话治理（正本 ② $LOCAL/Agent/<name>/Sessions）─────────────────────────
 _rt_sessions() {
-    bde_info "会话库调查（只读；治理政策见 \$COMMON/10_Config/Registry/home-map.tsv）"
+    bde_info "会话库治理现状（正本 ② \$LOCAL/Agent/<name>/Sessions）"
     mapfile -t _rows < <(_reg_rows)
     local _r name sess p
     for _r in "${_rows[@]}"; do
         IFS='|' read -r name _bin _inst _mem _sk _mc sess _note <<<"$_r"
         [ -n "$sess" ] || continue
-        p="${sess/#\$HOME/$HOME}"
+        p="${sess/#\$LOCAL/$LOCAL}"
+        p="${p/#\$HOME/$HOME}"
         [ -e "$p" ] || continue
         printf "  %-12s %8s  %s\n" "$name" "$(du -sh "$p" 2>/dev/null | cut -f1)" "$p"
     done
     bde_info "跨工具长任务续做一律走 devenv orch（journal：\$DEV/80_Records/00_Progress/orch-*.md）"
+}
+
+_rt_wire_sessions() {
+    local name="$1" sess="$2"
+    [ -n "$sess" ] || return 0
+    local target="${sess/#\$LOCAL/$LOCAL}"
+    target="${target/#\$HOME/$HOME}"
+    mkdir -p "$target"
+    # 按工具传统约定路径创建 symlink 接回
+    local link=""
+    case "$name" in
+        codex) link="$HOME/.codex/sessions" ;;
+        claude-code) link="$HOME/.claude/projects" ;;
+        gemini-cli) link="$HOME/.gemini/tmp" ;;
+        opencode) link="$HOME/.local/share/opencode" ;;
+        zcode) link="$HOME/.zcode/cli/artifacts" ;;
+    esac
+    if [ -n "$link" ]; then
+        if [ -L "$link" ]; then
+            [ "$(readlink -f "$link")" = "$target" ] && bde_skip "会话软链已就绪: $link → $target" || {
+                ln -sfn "$target" "$link" && bde_ok "会话重定向更新: $link → $target"
+            }
+        elif [ -d "$link" ]; then
+            if [ -n "$(ls -A "$link" 2>/dev/null)" ]; then
+                cp -rn "$link"/* "$target"/ 2>/dev/null || true
+            fi
+            rm -rf "$link" && ln -sfn "$target" "$link" && bde_ok "会话数据已归集迁移并软链: $link → $target"
+        else
+            mkdir -p "$(dirname "$link")"
+            ln -sfn "$target" "$link" && bde_ok "会话软链建立: $link → $target"
+        fi
+    fi
 }
 
 # ── 现状视图 ──────────────────────────────────────────────────────────────
@@ -322,7 +355,8 @@ _rt_list() {
         else ss="-"; fi
         p="${mc/#\$HOME/$HOME}"
         [ -n "$mc" ] && { [ -e "$p" ] || [ -L "$p" ]; } && mcst="就绪" || mcst="-"
-        p="${sess/#\$HOME/$HOME}"
+        p="${sess/#\$LOCAL/$LOCAL}"
+        p="${p/#\$HOME/$HOME}"
         [ -n "$sess" ] && [ -e "$p" ] && sst="$(du -sh "$p" 2>/dev/null | cut -f1)" || sst="-"
         printf "  %-12s %-4s %-14s %-14s %-10s %s\n" "$name" "$st" "$ms" "$ss" "$mcst" "$sst"
     done
@@ -344,9 +378,10 @@ _rt_wire_all() {
         fi
         _rt_wire_memory "$name" "$mem"
         _rt_wire_skills "$name" "$sk"
+        _rt_wire_sessions "$name" "$sess"
     done
     _rt_mcp_sync
-    bde_info "会话契约：各工具会话库私有（devenv runtime sessions 调查）；跨工具续做走 devenv orch"
+    bde_info "会话契约：统一收敛 ② \$LOCAL/Agent/<name>/Sessions（devenv runtime sessions 调查）；跨工具续做走 devenv orch"
 }
 
 # ── 统一启动（vibe 入口）──────────────────────────────────────────────────

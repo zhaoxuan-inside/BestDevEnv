@@ -20,12 +20,14 @@ shared|30_DataSpace||共享数据|数据|主干（大小写已合规，补 NN_ �
 shared|30_DataSpace/Models||模型文件（gguf/huggingface/modelscope）|数据|深层登记
 shared|30_DataSpace/Datasets||数据集|数据|深层登记
 shared|30_DataSpace/Fixtures||测试夹具|数据|深层登记
+shared|30_DataSpace/DockerImage||Docker 镜像离线归档（.tar.gz）|数据|深层登记
 shared|cache||包缓存（npm/pip/uv/windows）|缓存|暂缓：hgfs rename 阻塞（大缓存树）——tidy 清空后补改 40_CachePool
 shared|50_Exchange||跨机交换交付（打包结果）|交付|主干
 shared|60_Installers||安装介质（iso/win/linux/fonts）|介质|主干
 shared|70_Templates||模板（skill 模板等）|模板|主干
 shared|90_Archive||冷归档|归档|主干
 # —— host ②（主机内共享；锚点由用户指定）——
+host|Agent||各 Agent 历史数据与会话态（/Share/Local/Agent/${AgentName}/Sessions）|Agent|主干
 host|20_Build||编译产物（code-out 挂点）|产物|主干
 host|10_Cache||锁敏感缓存（gradle/m2）|缓存|主干
 host|00_Data||主机冷份|数据|主干
