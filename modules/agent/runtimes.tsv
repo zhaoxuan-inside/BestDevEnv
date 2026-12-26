@@ -15,3 +15,4 @@ antigravity|antigravity|snap（M6 ide.sh）||||$LOCAL/Agent/antigravity/Sessions
 trae|trae|人工||||$LOCAL/Agent/trae/Sessions|GUI；适配待定（登记）
 qoder|qoder|人工||||$LOCAL/Agent/qoder/Sessions|GUI；适配待定（登记）
 hermes|hermes|人工||$HOME/.hermes/skills||$LOCAL/Agent/hermes/Sessions|自有框架；本地 77 技能保留原样，bestdevenv 家族接入其 skills 目录
+orch|orch|npm:@oxgeneral/orch|||||agent 编排器（非记忆型 runtime，四域留空）；adapter 调 claude/codex/opencode/shell；orch init 建项目级 .orchestry/；安装时向 claude 注入 /orch skill（skill adopt 收编 ③）
